@@ -160,7 +160,7 @@ func TestWorkflow(t *testing.T) {
 	for _, x := range state["members"].([]any) {
 		weights[fmt.Sprint(int64(x.(obj)["id"].(float64)))] = 1
 	}
-	alice.call("policy", obj{"team": tid, "mode": "custom", "weights": weights, "budget": 200000000}, 200)
+	alice.call("policy", obj{"team": tid, "mode": "custom", "weights": weights, "budget": 30000000}, 200)
 	k := bob.call("key", obj{"team": tid, "name": "dev"}, 200)["secret"].(string)
 	bobKeys := bob.call("state", team, 200)["keys"].([]any)
 	keyID := int64(bobKeys[0].(obj)["id"].(float64))
@@ -173,7 +173,7 @@ func TestWorkflow(t *testing.T) {
 	bob.send(k, "responses", body, 200)
 	bob.send(k, "messages", body, 200)
 	state = alice.call("state", team, 200)
-	if state["summary"].(map[string]any)["used"] != 42000000.0 || state["summary"].(map[string]any)["uncertain"] != 1.0 {
+	if state["summary"].(map[string]any)["used"] != 7000000.0 || state["summary"].(map[string]any)["uncertain"] != 1.0 {
 		t.Fatal(state)
 	}
 	usage := bob.call("usage", obj{"team": tid, "range": 7, "offset": 28800}, 200)
@@ -234,7 +234,7 @@ func TestStreamingUsage(t *testing.T) {
 		data := "data: " + chunk + "\r\n\r\ndata: " + chunk + "\n\n"
 		v := receipt{}
 		r := httptest.NewRecorder()
-		if err := v.forward(r, strings.NewReader(data), true); err != nil || v.Allowance != 123000000 || r.Body.String() != data {
+		if err := v.forward(r, strings.NewReader(data), true); err != nil || v.Allowance != 20500000 || r.Body.String() != data {
 			t.Fatal(v)
 		}
 	}

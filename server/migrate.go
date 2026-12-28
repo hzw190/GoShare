@@ -14,6 +14,8 @@ const idMin = int64(100000000000)
 var schema string
 
 func migrate(db *sql.DB, box cipher.AEAD) {
+	var version int
+	check(db.QueryRow("PRAGMA user_version").Scan(&version))
 	run(db, schema)
 
 	// Older databases may lack the encrypted columns read by migrateLegacyIDs.
@@ -29,6 +31,12 @@ func migrate(db *sql.DB, box cipher.AEAD) {
 	ensureColumn("request_meta", "session_key", "TEXT")
 	ensureColumn("request_meta", "session_hint", "TEXT")
 	migrateLegacyIDs(db, box)
+	if version < 6 {
+		// Normalize historical raw opencode.allowance values (Go full monthly
+		// allowance = 60 units) to plan-price dollars (Go = 10).
+		run(db, "UPDATE requests SET allowance=CAST(ROUND(allowance/6.0) AS INTEGER) WHERE allowance<>0")
+	}
+	run(db, "PRAGMA user_version=6")
 }
 
 // migrateLegacyIDs replaces legacy sequential identifiers with fixed-length

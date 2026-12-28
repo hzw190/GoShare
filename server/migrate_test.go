@@ -137,7 +137,7 @@ func TestAdditiveUpgrade(t *testing.T) {
 	check(a.db.QueryRow("SELECT id FROM users WHERE email='one@test.invalid'").Scan(&uid))
 	check(a.db.QueryRow("SELECT id FROM teams WHERE name='Team'").Scan(&tid))
 	page := a.logs(uid, input{Team: tid, Action: "requests"})["rows"].([]obj)
-	if len(page) != 1 || page[0]["ttft"] != nil || page[0]["allowance"] != int64(120) {
+	if len(page) != 1 || page[0]["ttft"] != nil || page[0]["allowance"] != int64(20) {
 		t.Fatal(page)
 	}
 	events := a.logs(uid, input{Team: tid, Action: "audit", Outcome: "create"})["rows"].([]obj)

@@ -67,6 +67,13 @@ func number(p *int64) int64 {
 	return *p
 }
 func nano(d float64) int64 { return int64(math.Round(max(d, 0) * scale)) }
+
+// OpenCode reports opencode.allowance on a scale where the Go plan's full
+// monthly allowance is 60 allowance dollars for its $10 subscription. Divide by
+// 6 so GoShare stores consumption in plan-price dollars (Go $10, Go Plus $40,
+// Go Teams $20), matching the "10 刀 Go" allowance basis used by budgets.
+const allowanceDivisor = 6.0
+
 func (v *receipt) parse(b []byte) {
 	var event struct {
 		ID      string
@@ -182,7 +189,7 @@ func (v *receipt) parse(b []byte) {
 			v.Source = oc.Source
 		}
 		if oc.Allowance != nil {
-			v.Allowance = max(v.Allowance, nano(*oc.Allowance))
+			v.Allowance = max(v.Allowance, nano(*oc.Allowance/allowanceDivisor))
 			v.State = "ok"
 		} else if oc.Source == "free" || oc.Source == "balance" || planFromSource(oc.Source) != "" {
 			v.State = "ok"
