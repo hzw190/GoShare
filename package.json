@@ -1,0 +1,41 @@
+{
+  "name": "goshare-console",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Self-hosted API gateway for OpenCode Go with personal keys, model permissions and usage budgets.",
+  "keywords": [
+    "opencode", "opencode-go", "ai-gateway", "self-hosted", "usage-tracking",
+    "openai-compatible", "anthropic", "go", "vue", "sqlite", "docker"
+  ],
+  "type": "module",
+  "packageManager": "pnpm@10.20.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^10.20.0",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "preinstall": "node scripts/check-pnpm.cjs",
+    "dev": "vite web",
+    "build": "vue-tsc -p web --noEmit && vite build web",
+    "test": "pnpm run build && go test -count=1 ./... && vitest run --root web",
+    "release": "pnpm run build && go build -trimpath -ldflags=\"-s -w\" -o bin/goshare.exe ."
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.96.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "vitest": "^4.1.9",
+    "vue-tsc": "^3.1.4"
+  }
+}

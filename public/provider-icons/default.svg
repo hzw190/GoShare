@@ -1,0 +1,15 @@
+<svg id="avatar-default" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="16" height="16" fill="#5C5C5C"/>
+<rect width="16" height="16" fill="url(#tile)" fill-opacity="0.2"/>
+<path d="M8.90986 2.75C9.67277 2.75006 10.2012 3.51183 9.93441 4.2266L9.34224 5.81258H11.2666C12.2355 5.81275 12.7258 6.97985 12.0476 7.672L6.77528 13.0529C6.56485 13.2677 6.23514 13.3121 5.97546 13.1606C5.71595 13.009 5.59222 12.7007 5.67553 12.412L6.69837 8.87515H4.73214C3.96834 8.87513 3.44004 8.11194 3.70843 7.39685L5.07993 3.74295C5.30424 3.14576 5.87501 2.7501 6.51295 2.75H8.90986Z" fill="url(#bolt)"/>
+<defs>
+<linearGradient id="tile" x1="8" y1="0" x2="8" y2="16" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="bolt" x1="8" y1="2.75" x2="8" y2="13.25" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0.8"/>
+</linearGradient>
+</defs>
+</svg>
