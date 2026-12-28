@@ -116,14 +116,6 @@ const inviteLink = computed(() =>
                 >
               </h2>
             </div>
-            <button
-              v-if="active"
-              class="plain usage-link red"
-              :disabled="busy"
-              @click="$emit('confirm', 'cancelInvite')"
-            >
-              撤销链接
-            </button>
           </div>
           <div class="invite-link-body">
             <div v-if="active" class="invite-status-box">
@@ -147,19 +139,28 @@ const inviteLink = computed(() =>
                 <small>生成后发给成员，对方注册并申请加入。</small>
               </div>
             </div>
-            <div v-if="active && inviteLink" class="invite-link-display">
-              <code>{{ inviteLink }}</code>
-              <button
-                type="button"
-                class="dark"
-                @click="$emit('copy', inviteLink)"
-              >
-                <Copy />复制链接
-              </button>
+            <div v-if="active" class="invite-link-display">
+              <code v-if="inviteLink">{{ inviteLink }}</code>
+              <p v-else class="policy-note">旧链接无法恢复，请重新生成。</p>
+              <div class="invite-link-actions">
+                <button
+                  type="button"
+                  class="row-action red"
+                  :disabled="busy"
+                  @click="$emit('confirm', 'cancelInvite')"
+                >
+                  撤销链接
+                </button>
+                <button
+                  v-if="inviteLink"
+                  type="button"
+                  class="dark"
+                  @click="$emit('copy', inviteLink)"
+                >
+                  <Copy />复制链接
+                </button>
+              </div>
             </div>
-            <p v-else-if="active && !inviteLink" class="policy-note">
-              旧链接无法恢复，请重新生成。
-            </p>
           </div>
         </section>
 

@@ -621,6 +621,37 @@ article {
   align-items: center;
   color: var(--soft);
 }
+.meter-reset {
+  position: relative;
+  cursor: default;
+}
+.meter-reset::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: -6px;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: var(--elevation-raised);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 530;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.1s ease,
+    visibility 0.1s ease;
+}
+.meter-reset:hover::after,
+.meter-reset:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
 .linked-card {
   cursor: pointer;
 }

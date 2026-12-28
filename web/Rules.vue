@@ -307,13 +307,15 @@ async function removeRule() {
               </div>
               <div class="row rule-row-actions" v-if="mine">
                 <button
-                  class="plain usage-link"
+                  type="button"
+                  class="row-action"
                   @click="openEditor(r.uid, true)"
                 >
                   编辑
                 </button>
                 <button
-                  class="plain usage-link red"
+                  type="button"
+                  class="row-action red"
                   @click="askDelete(r.uid)"
                 >
                   删除

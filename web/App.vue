@@ -853,10 +853,10 @@ onUnmounted(() => {
                       }}</span
                     >
                     <span
-                      class="card-icon right"
-                      :title="
+                      class="card-icon right meter-reset"
+                      :data-tip="
                         team.meters[k]
-                          ? dateTime(epoch(team.meters[k].resetsAt))
+                          ? countdown(epoch(team.meters[k].resetsAt))
                           : '未同步'
                       "
                     >
@@ -1170,7 +1170,8 @@ onUnmounted(() => {
                           <td class="key-date">{{ dateTime(k.at) }}</td>
                           <td class="number">
                             <button
-                              class="plain usage-link red"
+                              type="button"
+                              class="row-action red"
                               @click="confirm('revoke', k.id)"
                             >
                               撤销
