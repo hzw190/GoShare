@@ -1,0 +1,710 @@
+/* Official-style usage limits card, window detail drawer and quota table. */
+
+/* 我的额度：1:1 官方「用量限制」卡片 */
+.usage-limits {
+  border-radius: 6px;
+}
+.usage-limits .limits-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 0.5px solid var(--line);
+}
+.usage-limits .limits-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.usage-limits .limits-title h2 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 530;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.usage-limits .limits-title small {
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 440;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.usage-limits .limit-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 0 0;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.usage-limits .limit-row + .limit-row {
+  border-top: 0.5px solid var(--line);
+}
+.usage-limits .limit-row:hover {
+  background: var(--usage-hover-band);
+}
+.usage-limits .limit-row:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.usage-limits .limit-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 12px 16px;
+}
+.usage-limits .limit-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.usage-limits .limit-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 530;
+  color: var(--fg);
+}
+.usage-limits .limit-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-limits .limit-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 530;
+  line-height: 1;
+  letter-spacing: 0.05px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 0.5px var(--rule);
+}
+.usage-limits .limit-reset {
+  flex: none;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--sub);
+}
+.usage-limits .limit-progress {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 8px;
+}
+.usage-limits .limit-fill,
+.usage-limits .limit-remainder {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  border-radius: 2px;
+  transition: flex-grow 0.25s;
+}
+.usage-limits .limit-fill {
+  background-color: var(--blue);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+}
+.usage-limits .limit-fill.danger {
+  background-color: var(--red);
+}
+.usage-limits .limit-remainder {
+  background: var(--track);
+}
+.usage-limits .limit-chevron {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.usage-limits .limit-row:hover .limit-chevron,
+.usage-limits .limit-row:focus-visible .limit-chevron {
+  opacity: 1;
+}
+.usage-limits .usage-alert,
+.usage-limits .usage-card-foot {
+  border-top: 0.5px solid var(--line);
+}
+
+/* 窗口详情抽屉：1:1 官方「每月详情」 */
+.meter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.4);
+}
+.meter-drawer {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 640px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 8px 16px rgba(0, 0, 0, 0.08),
+    0 16px 32px rgba(0, 0, 0, 0.04);
+}
+.meter-drawer-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 24px 24px;
+}
+.meter-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 24px 0 12px;
+  min-height: 28px;
+}
+.meter-drawer-head h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 530;
+  letter-spacing: normal;
+  color: var(--fg);
+  user-select: none;
+}
+.meter-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--soft);
+}
+.meter-close:hover {
+  background: var(--muted);
+  border-color: transparent;
+  color: var(--fg);
+}
+.meter-table-frame {
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.meter-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.meter-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+/* Official console detail table column proportions (measured at 588px). */
+.meter-col-model {
+  width: 40.43%;
+}
+.meter-col-requests {
+  width: 10.38%;
+}
+.meter-col-cost,
+.meter-col-allowance {
+  width: 14.84%;
+}
+.meter-col-share {
+  width: 19.51%;
+}
+.meter-table thead th {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+  background: transparent;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 530;
+  letter-spacing: -0.04px;
+  text-align: end;
+  white-space: nowrap;
+  user-select: none;
+}
+.meter-table thead th:first-child {
+  text-align: start;
+}
+.meter-table tbody {
+  background: var(--panel);
+}
+.meter-table tbody tr:first-child td:first-child {
+  border-top-left-radius: 4px;
+}
+.meter-table tbody tr:first-child td:last-child {
+  border-top-right-radius: 4px;
+}
+.meter-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 4px;
+}
+.meter-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 4px;
+}
+.meter-table tbody td {
+  height: 56px;
+  padding: 0 12px;
+  border-bottom: 0.5px solid var(--rule);
+  text-align: end;
+  white-space: nowrap;
+}
+.meter-table tbody td:first-child {
+  min-width: 9rem;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.meter-table tbody tr:not(.meter-total):hover {
+  background: var(--usage-hover-band);
+}
+.meter-table tbody tr.meter-total td {
+  border-bottom: 0;
+  background: var(--panel);
+}
+.meter-table .meter-empty {
+  height: 56px;
+  color: var(--soft);
+  text-align: center;
+}
+.meter-table .meter-empty.red {
+  color: var(--red);
+}
+.meter-total-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.meter-total .label {
+  color: var(--soft);
+}
+.meter-total .vals {
+  display: flex;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.meter-total .amount {
+  color: var(--sub);
+}
+.meter-total .share {
+  color: var(--fg);
+  font-weight: 530;
+}
+.meter-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sub);
+  text-wrap: pretty;
+}
+
+/* 额度：1:1 官方模型额度表 */
+.quota-section {
+  margin-top: 0;
+  padding: 20px 16px 10px;
+  border: 0.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.quota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.quota-head-text {
+  flex: 1;
+  min-width: min(100%, 12rem);
+}
+.quota-head h2 {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 530;
+  letter-spacing: normal;
+  color: var(--fg);
+  user-select: none;
+}
+.quota-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 440;
+  letter-spacing: -0.04px;
+  color: var(--sub);
+  text-wrap: pretty;
+  user-select: none;
+}
+.quota-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+.quota-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--fg);
+}
+.quota-legend-item.muted {
+  color: var(--soft);
+}
+.quota-swatch {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+}
+.quota-swatch.go {
+  background: linear-gradient(180deg, #f2cf76, #f6c251);
+}
+.quota-swatch.plus {
+  background: linear-gradient(180deg, #ffa478, #ff8648);
+}
+.quota-plan-tag {
+  color: var(--soft);
+}
+.quota-table-wrap {
+  overflow-x: auto;
+}
+.quota-table-wrap.fade-left {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 24px,
+    #000 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+}
+.quota-table-wrap.fade-right {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    #000 24px,
+    #000 100%
+  );
+  mask-image: linear-gradient(to left, transparent 0, #000 24px, #000 100%);
+}
+.quota-table-wrap.fade-left.fade-right {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+}
+.quota-table {
+  width: 100%;
+  min-width: 40rem;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+  color: var(--fg);
+}
+.quota-table th,
+.quota-table td {
+  border: 0;
+}
+.quota-col-model {
+  width: 23%;
+}
+.quota-col-bars {
+  width: 33%;
+}
+.quota-col-req {
+  width: 12%;
+}
+.quota-col-usage {
+  width: 15%;
+}
+.quota-col-share {
+  width: 17%;
+}
+.quota-table thead tr {
+  background: var(--bg);
+}
+.quota-table thead th {
+  padding: 8px 16px;
+  border-top: 0.5px solid var(--line);
+  border-bottom: 0.5px solid var(--line);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 18.25px;
+  text-align: end;
+  white-space: nowrap;
+}
+.quota-table thead th:first-child {
+  border-left: 0.5px solid var(--line);
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  text-align: start;
+}
+.quota-table thead th:last-child {
+  border-right: 0.5px solid var(--line);
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.quota-table tbody th,
+.quota-table tbody td {
+  padding: 8px 16px;
+  height: 56px;
+  vertical-align: middle;
+  font-weight: 440;
+  text-align: start;
+  color: var(--fg);
+}
+.quota-table tbody th {
+  font-weight: 440;
+  white-space: normal;
+}
+.quota-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.quota-model > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.quota-new {
+  padding: 1px 4px;
+  border: 0.5px solid var(--line);
+  color: var(--fg);
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.quota-region {
+  color: var(--soft);
+}
+.quota-table .quota-bars {
+  position: relative;
+  padding: 0;
+  text-align: start;
+}
+.quota-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--line);
+  pointer-events: none;
+}
+.quota-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0;
+}
+.quota-bar-line {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+.quota-bar-line.dim {
+  opacity: 0.45;
+}
+.quota-bar-fill {
+  flex: none;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.quota-bar-fill.go {
+  background: linear-gradient(180deg, #f2cf76, #f6c251);
+}
+.quota-bar-fill.go-plus {
+  background: linear-gradient(180deg, #ffa478, #ff8648);
+}
+.quota-bar-track {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.quota-num {
+  text-align: end !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.quota-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.quota-stack .muted {
+  color: var(--soft);
+}
+.quota-table tfoot td {
+  padding: 0 16px;
+}
+.quota-axis {
+  position: relative;
+  height: 32px;
+  font-size: 11px;
+  color: var(--soft);
+}
+.quota-axis-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.quota-axis-inner span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.quota-collapse {
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--line);
+}
+.quota-collapse button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sub);
+  font-size: 12.5px;
+  font-weight: 440;
+}
+.quota-collapse button:hover {
+  background: var(--muted);
+  color: var(--fg);
+}
+
+@media (max-width: 700px) {
+  .meter-drawer {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-width: none;
+    border-radius: 0;
+  }
+  .meter-drawer-scroll {
+    padding: 0 16px 16px;
+  }
+  .quota-section {
+    margin-top: 0;
+    padding: 16px 12px 8px;
+  }
+  .quota-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .quota-head-text {
+    display: contents;
+  }
+  .quota-head h2 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .quota-head p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .quota-legend {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    min-height: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .quota-table {
+    min-width: 40rem;
+  }
+  .quota-table thead th,
+  .quota-table tbody th,
+  .quota-table tbody td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .quota-table tbody th {
+    white-space: normal;
+  }
+  .quota-table thead th {
+    font-size: 12px;
+  }
+}

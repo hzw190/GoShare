@@ -678,8 +678,8 @@ onBeforeUnmount(() => {
             <th>用户</th>
             <th class="number" title="首个 Token 耗时">首个 Token</th>
             <th class="number">Tokens</th>
-            <th class="number">模型计价金额</th>
-            <th class="number">消耗额度</th>
+            <th class="number" title="模型原价（与官方控制台「费用」一致）">模型原价</th>
+            <th class="number" title="Go 订阅价口径：官方已用额度 ÷ 6（Go 完整月度额度 $10）">消耗额度</th>
           </tr>
         </thead>
         <tbody>

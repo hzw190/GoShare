@@ -31,12 +31,18 @@ func migrate(db *sql.DB, box cipher.AEAD) {
 	ensureColumn("request_meta", "session_key", "TEXT")
 	ensureColumn("request_meta", "session_hint", "TEXT")
 	migrateLegacyIDs(db, box)
-	if version < 6 {
-		// Normalize historical raw opencode.allowance values (Go full monthly
-		// allowance = 60 units) to plan-price dollars (Go = 10).
+	switch {
+	case version == 7:
+		// Undo the short-lived raw-allowance experiment: restore ÷6
+		// subscription-price scale for both consumption and budgets.
+		run(db, "UPDATE requests SET allowance=CAST(ROUND(allowance/6.0) AS INTEGER) WHERE allowance<>0")
+		run(db, "UPDATE teams SET budget=CAST(ROUND(budget/6.0) AS INTEGER) WHERE budget<>0")
+	case version < 6:
+		// Older databases stored raw opencode.allowance values (Go full monthly
+		// allowance = 60 units); normalize them to subscription-price dollars.
 		run(db, "UPDATE requests SET allowance=CAST(ROUND(allowance/6.0) AS INTEGER) WHERE allowance<>0")
 	}
-	run(db, "PRAGMA user_version=6")
+	run(db, "PRAGMA user_version=8")
 }
 
 // migrateLegacyIDs replaces legacy sequential identifiers with fixed-length

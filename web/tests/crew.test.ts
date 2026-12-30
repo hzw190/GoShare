@@ -141,7 +141,7 @@ test("邀请页撤销链接按钮在预览模式提示注册", async () => {
     await go(app, "邀请");
     const revoke = app
       .findAll("button")
-      .find((b) => b.text() === "撤销链接");
+      .find((b) => b.text().includes("撤销链接"));
     expect(revoke).toBeDefined();
     await revoke!.trigger("click");
     await flushPromises();
@@ -303,7 +303,19 @@ test("我的份额页展示个人份额、消耗和订阅管理", async () => {
     expect(app.text()).toContain("车队官方额度");
     expect(app.text()).toContain("订阅管理");
     expect(app.text()).toContain("分配规则");
-    expect(app.findAll(".share-windows .usage-meter-row")).toHaveLength(3);
+    expect(app.findAll(".share-windows .limit-row")).toHaveLength(3);
+    await app.get(".share-windows .limit-row").trigger("click");
+    await flushPromises();
+    expect(document.querySelector(".meter-drawer")?.textContent).toContain(
+      "5 小时窗口详情",
+    );
+    expect(document.querySelector(".meter-drawer")?.textContent).toContain(
+      "占该指标的比例",
+    );
+    expect(document.querySelector(".meter-drawer")?.textContent).toContain("总计");
+    (document.querySelector(".meter-close") as HTMLElement).click();
+    await flushPromises();
+    expect(document.querySelector(".meter-drawer")).toBeNull();
     expect(app.find(".share-page .member-chart").exists()).toBe(true);
     expect(app.find(".share-page .member-chart .legend").exists()).toBe(false);
     await app.get(".share-page .member-chart .plot").trigger("focus");

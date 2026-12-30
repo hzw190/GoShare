@@ -215,7 +215,7 @@ type input struct {
 	Team, ID, Budget                                    int64
 	Weights                                             map[int64]int64
 	From, Before, Person, Offset, Code, Range           int64
-	Outcome, Protocol, Model                            string
+	Outcome, Protocol, Model, Window                    string
 	Models                                              []string
 }
 
@@ -292,6 +292,10 @@ func (a *app) api(w http.ResponseWriter, r *http.Request) {
 		require(uid > 0, 401, "请先登录")
 		a.allow(fmt.Sprint("usage", uid), 120)
 		out = a.usage(uid, in)
+	case "meterDetail":
+		require(uid > 0, 401, "请先登录")
+		a.allow(fmt.Sprint("meterDetail", uid), 180)
+		out = a.meterDetail(uid, in)
 	case "models":
 		a.allow(fmt.Sprint("models", uid, ip), 60)
 		out = a.models(uid, in)

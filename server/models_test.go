@@ -16,7 +16,7 @@ func TestModelsCatalog(t *testing.T) {
 	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		gotAuth, gotPath = r.Header.Get("Authorization"), r.URL.Path
-		fmt.Fprint(w, `{"object":"list","data":[{"id":"z-model","name":"Z Model","family":"deepseek","owned_by":"opencode"},{"id":"a-model","owned_by":"anthropic"}]}`)
+		fmt.Fprint(w, `{"object":"list","data":[{"id":"z-model","name":"Z Model","family":"deepseek","owned_by":"opencode","go":{"monthly_usage":{"go":15}}},{"id":"a-model","owned_by":"anthropic","go":{"monthly_usage":{"go":20}}}]}`)
 	}))
 	defer fake.Close()
 	a.base = fake.URL

@@ -117,7 +117,7 @@ const sections = computed(() => {
           } as Record<string, string>
         )[r.state],
         计费来源: sources[r.source] || "—",
-        模型计价金额: modelPrice(r),
+        模型原价: modelPrice(r),
         消耗额度: quotaUsed(r),
       },
     },

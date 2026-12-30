@@ -44,9 +44,13 @@
   min-width: 0;
   overflow: hidden;
   border: 0.5px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--bg);
-  box-shadow: var(--shadow);
+  box-shadow: none;
+}
+.member-card.chart-section {
+  border: 0;
+  box-shadow: inset 0 0 0 0.5px var(--line);
 }
 .member-card-head {
   display: flex;
@@ -252,19 +256,33 @@
   width: 100%;
   height: 28px;
 }
+.policy-budget-field {
+  width: 140px;
+  max-width: 100%;
+  margin-left: auto;
+}
+.policy-budget-field .policy-label {
+  white-space: nowrap;
+}
+.policy-budget-field input {
+  width: 100%;
+}
 .policy-hint {
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--soft);
 }
 .policy-seg {
-  display: flex;
-  width: 100%;
+  display: inline-flex;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  gap: 4px;
 }
 .policy-seg button {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 12px;
   font-size: 12.5px;
 }
 .usage-seg button:disabled {
@@ -952,7 +970,7 @@
   margin-bottom: 16px;
 }
 .member-chart-body {
-  padding: 0 16px 16px;
+  padding: 12px 16px 16px;
 }
 .member-chart .plot {
   height: clamp(200px, 26vh, 240px);
@@ -1100,6 +1118,7 @@
   height: 24px;
   font-size: 11px;
 }
+.policy-table-head .number,
 .policy-table-row .number {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1558,8 +1577,55 @@
     line-height: 1.35;
   }
   .policy-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 124px;
+    gap: 8px;
+  }
+  .policy-budget-field {
+    width: 100%;
+    margin-left: 0;
+  }
+  .policy-budget-field .policy-label {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .policy-budget-field input {
+    width: 100%;
+    padding: 0 6px;
+  }
+  .policy-seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: stretch;
+    width: 100%;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+  }
+  .policy-seg button {
+    width: 100%;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 2px;
+    border: 0.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--sub);
+    font-size: 11.5px;
+    font-weight: 440;
+    box-shadow: none;
+  }
+  .policy-seg button:hover {
+    background: var(--panel);
+    border-color: var(--line);
+    color: var(--sub);
+  }
+  .policy-seg button.active,
+  .policy-seg button.active:hover {
+    border-color: var(--rule);
+    background: var(--active);
+    color: var(--fg);
+    font-weight: 530;
+    box-shadow: none;
   }
   .policy-table-head,
   .policy-table-row {
@@ -1649,5 +1715,17 @@
   .member-table th,
   .member-table td {
     padding-inline: 9px;
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+@media (max-width: 700px) {
+  .desktop-only {
+    display: none !important;
+  }
+  .mobile-only {
+    display: inline;
   }
 }

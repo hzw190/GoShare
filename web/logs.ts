@@ -221,7 +221,7 @@ export async function downloadLogs(
                 "推理",
                 "缓存读取",
                 "缓存写入",
-                "模型计价金额",
+                "模型原价",
                 "消耗额度",
                 "端点",
               ],

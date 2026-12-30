@@ -5,4 +5,7 @@ import "./style.css";
 import "./console.css";
 import "./usage.css";
 import "./crew.css";
+import "./share-quota.css";
+import { installI18n } from "./i18n";
 createApp(App).mount("#app");
+installI18n();

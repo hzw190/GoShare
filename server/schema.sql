@@ -56,4 +56,4 @@ CREATE TABLE IF NOT EXISTS notices(
  seen INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS notices_user ON notices(uid,seen);
-PRAGMA user_version=6;
+PRAGMA user_version=8;

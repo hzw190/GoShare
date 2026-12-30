@@ -1,5 +1,6 @@
 // Public mount path for the console. Defaults to "/" locally and can be
 // built with GOSHARE_BASE=/goshare/ for a reverse-proxy subpath.
+import { isEnglish } from "./i18n";
 export const basePath = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 export const appBase = basePath.replace(/\/$/, "");
 
@@ -118,7 +119,13 @@ export type Dashboard = {
   audit: Audit[];
   dailyCalls: Count[];
   auditDays: Count[];
-  keys: { id: number; label: string; prefix: string; at: number; copyable?: number }[];
+  keys: {
+    id: number;
+    label: string;
+    prefix: string;
+    at: number;
+    copyable?: number;
+  }[];
   applications?: (Person & { at: number })[];
   expires?: number;
   invite?: string;
@@ -138,7 +145,9 @@ export const memberColors = [
   "#64748b",
 ];
 export const memberColor = (i: number) =>
-  memberColors[((i % memberColors.length) + memberColors.length) % memberColors.length];
+  memberColors[
+    ((i % memberColors.length) + memberColors.length) % memberColors.length
+  ];
 export const clock = () => Math.floor(Date.now() / 1000);
 export const amount = (n: number) =>
   (n / 1e9).toLocaleString("en-US", { maximumFractionDigits: 9 });
@@ -157,14 +166,21 @@ export const moneyFine = (n: number) =>
         maximumFractionDigits: 4,
       });
 export const num = (n: number) => n.toLocaleString("en-US");
-export const compact = (n: number) =>
-  n > 1e8
+export const compact = (n: number) => {
+  if (isEnglish()) {
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+    if (n >= 1e4) return (n / 1e3).toFixed(1) + "K";
+    return num(n);
+  }
+  return n > 1e8
     ? (n / 1e8).toFixed(2) + " 亿"
     : n >= 10000
       ? (n / 10000).toFixed(1) + " 万"
       : num(n);
+};
 export const day = (n: number) =>
-  new Date(n * 1000).toLocaleDateString("zh-CN", {
+  new Date(n * 1000).toLocaleDateString(isEnglish() ? "en-US" : "zh-CN", {
     month: "short",
     day: "numeric",
   });
@@ -179,14 +195,17 @@ export function duration(sec: number) {
     Math.floor(mins / 60) % 24,
     mins % 60,
   ];
+  const units = isEnglish() ? ["d", "h", "m"] : ["天", "小时", "分钟"];
   return parts
-    .map((v, i) => (v ? v + ["天", "小时", "分钟"][i] : ""))
+    .map((v, i) => (v ? v + units[i] + (isEnglish() ? " " : "") : ""))
     .filter(Boolean)
     .slice(0, 2)
-    .join("");
+    .join("")
+    .trim();
 }
 export function countdown(sec: number) {
   const d = duration(sec);
+  if (isEnglish()) return d ? d + " left" : "Pending sync";
   return d ? d + "后重置" : "待同步";
 }
 export const windows = [
@@ -216,13 +235,17 @@ export function midnight(at: number, shift = 0) {
   d.setDate(d.getDate() + shift);
   return d.setHours(0, 0, 0, 0) / 1000;
 }
-export const weekday = (at: number) =>
-  day(at) +
-  new Date(at * 1000).toLocaleDateString("zh-CN", { weekday: "short" });
+export const weekday = (at: number) => {
+  const wd = new Date(at * 1000).toLocaleDateString(
+    isEnglish() ? "en-US" : "zh-CN",
+    { weekday: "short" },
+  );
+  return day(at) + (isEnglish() ? " " : "") + wd;
+};
 export const timeOf = (at: number) =>
   new Date(at * 1000).toTimeString().slice(0, 8);
 export const seconds = (ms?: number | null) =>
-  ms == null ? "—" : (ms / 1000).toFixed(2) + " 秒";
+  ms == null ? "—" : (ms / 1000).toFixed(2) + (isEnglish() ? "s" : " 秒");
 export const units = (value?: number) => (value == null ? "—" : num(value));
 export const modelPrice = (r: Log) =>
   r.state !== "ok" ? "—" : moneyFine(r.price);

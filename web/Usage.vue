@@ -116,7 +116,8 @@ const sortedModels = computed(() => {
   return [...(usage.value?.models ?? [])].sort((a, b) => {
     const x = modelValue(a, key),
       y = modelValue(b, key);
-    const d = typeof x === "string" ? x.localeCompare(y as string) : x - (y as number);
+    const d =
+      typeof x === "string" ? x.localeCompare(y as string) : x - (y as number);
     return d * dir;
   });
 });
@@ -139,7 +140,8 @@ function modelValue(m: UsageModel, key: SortKey): number | string {
   }
 }
 function sortBy(key: SortKey) {
-  if (sortKey.value === key) sortDir.value = sortDir.value === "desc" ? "asc" : "desc";
+  if (sortKey.value === key)
+    sortDir.value = sortDir.value === "desc" ? "asc" : "desc";
   else {
     sortKey.value = key;
     sortDir.value = key === "model" ? "asc" : "desc";
@@ -159,7 +161,7 @@ function meterSub(k: string) {
 }
 function weight(id: number) {
   return team.value.mode === "custom"
-    ? members.value.find((m) => m.id === id)?.weight ?? 1
+    ? (members.value.find((m) => m.id === id)?.weight ?? 1)
     : 1;
 }
 function fraction(id: number) {
@@ -193,7 +195,9 @@ const hasBudget = computed(
   budgetSub = computed(() => {
     if (!hasBudget.value) return "未设置本地月度预算，仅统计用量";
     if (overBudget.value)
-      return "本月消耗额度已超出 " + money(budgetUsed.value - team.value.budget);
+      return (
+        "本月消耗额度已超出 " + money(budgetUsed.value - team.value.budget)
+      );
     return (
       "本月消耗额度 " +
       money(budgetUsed.value) +
@@ -286,14 +290,17 @@ onUnmounted(() => sequence++);
             <span>Go</span>
             <small
               :title="
-                monthly ? dateTime(epoch(monthly.resetsAt)) : '等待同步官方额度'
+                (monthly
+                  ? dateTime(epoch(monthly.resetsAt))
+                  : '等待同步官方额度') +
+                (team.synced ? ' · 上次同步 ' + dateTime(team.synced) : '')
               "
               >{{
                 monthly ? countdown(epoch(monthly.resetsAt)) : "未同步"
               }}</small
             >
           </h2>
-          <button class="plain usage-link" @click="$emit('go', 'go')">
+          <button class="dark usage-manage" @click="$emit('go', 'go')">
             管理
           </button>
         </div>
@@ -317,9 +324,7 @@ onUnmounted(() => sequence++);
               aria-valuemin="0"
               aria-valuemax="100"
               :aria-valuenow="team.meters[k]?.percent ?? 0"
-              :aria-valuetext="
-                '已用 ' + (team.meters[k]?.percent ?? 0) + '%'
-              "
+              :aria-valuetext="'已用 ' + (team.meters[k]?.percent ?? 0) + '%'"
             >
               <i
                 :class="{ danger: (team.meters[k]?.percent ?? 0) >= 100 }"
@@ -340,13 +345,6 @@ onUnmounted(() => sequence++);
         </div>
         <div v-else-if="!team.bound" class="usage-alert neutral">
           尚未绑定 Go / Go Plus 订阅，绑定后显示官方额度。
-        </div>
-        <div v-if="team.bound && !paused" class="usage-card-foot">
-          {{
-            team.synced
-              ? "官方用量为整数百分比 · 上次同步 " + dateTime(team.synced)
-              : "上游状态变化，请前往我的份额重新同步"
-          }}
         </div>
       </section>
 
@@ -408,10 +406,6 @@ onUnmounted(() => sequence++);
             <small>离队成员或站外用量</small>
           </div>
           <b>{{ money(unattributed) }}</b>
-        </div>
-        <div class="usage-card-foot usage-row-foot">
-          <span>本地预算与官方额度独立</span>
-          <button class="text" @click="$emit('go', 'members')">设置</button>
         </div>
       </section>
     </div>
@@ -489,7 +483,8 @@ onUnmounted(() => sequence++);
                   :aria-label="'按' + c.label + '排序'"
                   @click="sortBy(c.key)"
                 >
-                  {{ c.label }}<span aria-hidden="true">{{ arrow(c.key) }}</span>
+                  {{ c.label
+                  }}<span aria-hidden="true">{{ arrow(c.key) }}</span>
                 </button>
               </th>
             </tr>
@@ -501,8 +496,12 @@ onUnmounted(() => sequence++);
               </td>
               <td class="number col-calls">{{ num(m.calls) }}</td>
               <td class="number col-input">{{ metricCell(m.input) }}</td>
-              <td class="number col-cacheRead">{{ metricCell(m.cacheRead) }}</td>
-              <td class="number col-cacheWrite">{{ metricCell(m.cacheWrite) }}</td>
+              <td class="number col-cacheRead">
+                {{ metricCell(m.cacheRead) }}
+              </td>
+              <td class="number col-cacheWrite">
+                {{ metricCell(m.cacheWrite) }}
+              </td>
               <td class="number col-output">{{ metricCell(m.output) }}</td>
               <td class="number col-allowance">{{ money(m.allowance) }}</td>
             </tr>
@@ -526,7 +525,10 @@ onUnmounted(() => sequence++);
               {{ modes[team.mode] || team.mode }}</small
             >
           </h2>
-          <p>所选范围内各成员的消耗汇总，成员之间可见；金额按 10 刀 Go 订阅消耗额度计算。</p>
+          <p>
+            所选范围内各成员的消耗汇总，成员之间可见；金额按 10 刀 Go
+            订阅消耗额度计算。
+          </p>
         </div>
       </div>
       <div class="usage-table-wrap">
@@ -546,8 +548,9 @@ onUnmounted(() => sequence++);
             <tr v-for="m in usage?.members ?? []" :key="m.id">
               <td class="col-member">
                 <div class="row">
-                  <i class="avatar">{{ m.name.slice(0, 1) }}</i
-                  ><b class="clip">{{ m.name }}</b
+                  <i class="avatar">{{ m.name.slice(0, 1) }}</i><b
+                    class="clip"
+                    >{{ m.name }}</b
                   ><small v-if="m.id === me.id">我</small
                   ><small v-if="m.id === team.owner" class="badge">车主</small>
                 </div>
@@ -570,7 +573,7 @@ onUnmounted(() => sequence++);
                 </button>
               </td>
             </tr>
-            <tr v-if="!(usage?.members.length)">
+            <tr v-if="!usage?.members.length">
               <td colspan="7" class="empty">
                 {{ loading ? "正在载入…" : "暂无成员。" }}
               </td>
@@ -626,9 +629,7 @@ onUnmounted(() => sequence++);
               <td class="col-status">
                 <span
                   class="status"
-                  :class="
-                    r.state === 'running' ? 'cancelled' : status(r.code)
-                  "
+                  :class="r.state === 'running' ? 'cancelled' : status(r.code)"
                   >{{ codeLabel(r) }}<i>{{ brief[r.code] }}</i></span
                 >
                 <small
@@ -649,8 +650,10 @@ onUnmounted(() => sequence++);
               </td>
               <td v-if="usage?.owner" class="col-member">
                 <div class="row">
-                  <i class="avatar">{{ r.name.slice(0, 1) }}</i
-                  ><span class="clip">{{ r.name }}</span>
+                  <i class="avatar">{{ r.name.slice(0, 1) }}</i><span
+                    class="clip"
+                    >{{ r.name }}</span
+                  >
                 </div>
               </td>
               <td class="number col-duration">
@@ -660,7 +663,7 @@ onUnmounted(() => sequence++);
                 {{ r.state === "ok" ? moneyFine(r.allowance) : "—" }}
               </td>
             </tr>
-            <tr v-if="!(usage?.requests.length)">
+            <tr v-if="!usage?.requests.length">
               <td :colspan="usage?.owner ? 6 : 5" class="empty">
                 {{ loading ? "正在载入…" : "此时间段内没有请求。" }}
               </td>

@@ -345,7 +345,7 @@ onUnmounted(() => {
                 </button>
               </div>
             </div>
-            <label v-if="mode !== 'free'" class="policy-field">
+            <label v-if="mode !== 'free'" class="policy-field policy-budget-field">
               <span class="policy-label">车队月度预算（美元）</span>
               <input
                 type="number"

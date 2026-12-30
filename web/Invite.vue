@@ -149,7 +149,8 @@ const inviteLink = computed(() =>
                   :disabled="busy"
                   @click="$emit('confirm', 'cancelInvite')"
                 >
-                  撤销链接
+                  <span class="desktop-only">撤销链接</span
+                  ><span class="mobile-only">撤销</span>
                 </button>
                 <button
                   v-if="inviteLink"
@@ -157,7 +158,8 @@ const inviteLink = computed(() =>
                   class="dark"
                   @click="$emit('copy', inviteLink)"
                 >
-                  <Copy />复制链接
+                  <Copy /><span class="desktop-only">复制链接</span
+                  ><span class="mobile-only">复制</span>
                 </button>
               </div>
             </div>

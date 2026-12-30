@@ -124,7 +124,7 @@ func TestAdditiveUpgrade(t *testing.T) {
 	dir := t.TempDir()
 	a := newApp(dir)
 	run(a.db, "INSERT INTO users VALUES(1,'one@test.invalid','Owner',x'00')")
-	run(a.db, "INSERT INTO teams(id,name,owner,seats) VALUES(1,'Team',1,3)")
+	run(a.db, "INSERT INTO teams(id,name,owner,seats,budget) VALUES(1,'Team',1,3,?)", 10*scale)
 	run(a.db, "INSERT INTO members VALUES(1,1,1)")
 	run(a.db, "INSERT INTO requests(team,uid,at,model,state,code,allowance) VALUES(1,1,?,'example','ok',200,120)", now())
 	run(a.db, "INSERT INTO audit(team,uid,action,at) VALUES(1,1,'创建了车队',?)", now())
@@ -140,9 +140,55 @@ func TestAdditiveUpgrade(t *testing.T) {
 	if len(page) != 1 || page[0]["ttft"] != nil || page[0]["allowance"] != int64(20) {
 		t.Fatal(page)
 	}
+	if got := count(a.db, "SELECT budget FROM teams WHERE id=?", tid); got != 10*scale {
+		t.Fatalf("budget = %d", got)
+	}
 	events := a.logs(uid, input{Team: tid, Action: "audit", Outcome: "create"})["rows"].([]obj)
 	if len(events) != 1 || events[0]["action"] != "创建了车队" {
 		t.Fatal(events)
+	}
+}
+
+func TestRevertIntermediateScale(t *testing.T) {
+	dir := t.TempDir()
+	a := newApp(dir)
+	run(a.db, "INSERT INTO users VALUES(1,'one@test.invalid','Owner',x'00')")
+	run(a.db, "INSERT INTO teams(id,name,owner,seats,budget) VALUES(1,'Team',1,3,?)", 60*scale)
+	run(a.db, "INSERT INTO members VALUES(1,1,1)")
+	run(a.db, "INSERT INTO requests(team,uid,at,model,state,code,allowance) VALUES(1,1,?,'example','ok',200,120)", now())
+	run(a.db, "PRAGMA user_version=7")
+	check(a.db.Close())
+	a = newApp(dir)
+	defer a.db.Close()
+	if got := count(a.db, "SELECT allowance FROM requests"); got != 20 {
+		t.Fatalf("v7 allowance not normalized: %d", got)
+	}
+	if got := count(a.db, "SELECT budget FROM teams"); got != 10*scale {
+		t.Fatalf("v7 budget not normalized: %d", got)
+	}
+	var version int
+	check(a.db.QueryRow("PRAGMA user_version").Scan(&version))
+	if version != 8 {
+		t.Fatalf("schema version = %d", version)
+	}
+}
+
+func TestV6KeepsNormalizedScale(t *testing.T) {
+	dir := t.TempDir()
+	a := newApp(dir)
+	run(a.db, "INSERT INTO users VALUES(1,'one@test.invalid','Owner',x'00')")
+	run(a.db, "INSERT INTO teams(id,name,owner,seats,budget) VALUES(1,'Team',1,3,?)", 10*scale)
+	run(a.db, "INSERT INTO members VALUES(1,1,1)")
+	run(a.db, "INSERT INTO requests(team,uid,at,model,state,code,allowance) VALUES(1,1,?,'example','ok',200,20)", now())
+	run(a.db, "PRAGMA user_version=6")
+	check(a.db.Close())
+	a = newApp(dir)
+	defer a.db.Close()
+	if got := count(a.db, "SELECT allowance FROM requests"); got != 20 {
+		t.Fatalf("v6 allowance changed: %d", got)
+	}
+	if got := count(a.db, "SELECT budget FROM teams"); got != 10*scale {
+		t.Fatalf("v6 budget changed: %d", got)
 	}
 }
 

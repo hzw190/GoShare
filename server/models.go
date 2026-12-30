@@ -53,8 +53,16 @@ func (a *app) readModels(secret string) []obj {
 			name = id
 		}
 		m["name"] = name
-		for _, k := range []string{"family", "owned_by", "type", "canonical_id", "provider"} {
+		for _, k := range []string{"family", "owned_by", "type", "canonical_id", "provider", "release_date"} {
 			if v, ok := item[k].(string); ok && v != "" {
+				m[k] = v
+			}
+		}
+		if v, ok := item["created"].(float64); ok {
+			m["created"] = v
+		}
+		for _, k := range []string{"go", "cost"} {
+			if v, ok := item[k].(map[string]any); ok {
 				m[k] = v
 			}
 		}
@@ -83,7 +91,14 @@ func (a *app) loadModels(key int64, secret string) []obj {
 	e := a.db.QueryRow("SELECT models,updated_at FROM model_cache WHERE key=?", key).Scan(&raw, &at)
 	var cached []obj
 	hasCache := e == nil && json.Unmarshal([]byte(raw), &cached) == nil
-	if hasCache && now()-at < modelsTTL {
+	hasQuota := false
+	for _, m := range cached {
+		if _, ok := m["go"]; ok {
+			hasQuota = true
+			break
+		}
+	}
+	if hasCache && hasQuota && now()-at < modelsTTL {
 		return cached
 	}
 	models, failure := a.tryReadModels(secret)

@@ -88,7 +88,7 @@ const week = computed(() => {
           >
         </div>
         <div class="hint-row">
-          模型计价金额<span>{{ modelPrice(active) }}</span>
+          模型原价<span>{{ modelPrice(active) }}</span>
         </div>
         <div class="hint-row">
           消耗额度<span>{{ quotaUsed(active) }}</span>

@@ -4,17 +4,37 @@
   --rejected: light-dark(#8e7231, #dfb951);
   --elevation: 0 6px 16px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
   --table-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
-  --table-frame-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --table-frame-border: light-dark(
+    rgba(0, 0, 0, 0.08),
+    rgba(255, 255, 255, 0.1)
+  );
   --table-divider: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
   --table-head: light-dark(#fafafa, #242424);
   --table-chip: light-dark(#eeeeee, #2e2e2e);
 }
-button:not(.plain, .text, .column, .spark button, .inset),
+button:not(
+  .plain,
+  .text,
+  .column,
+  .spark button,
+  .inset,
+  .dark,
+  .usage-seg button
+) {
+  border: 0;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.14),
+    0 1px 1.5px rgba(0, 0, 0, 0.1);
+}
 input,
 textarea {
   box-shadow:
     0 1px 1px #00000008,
     inset 0 1px #ffffff09;
+}
+button:not(.plain, .text, .column, .spark button, .inset, .dark):hover {
+  border-color: transparent;
 }
 button:active:not(:disabled, .dark, .column, .spark button),
 button[aria-expanded="true"]:not(.plain) {
@@ -54,8 +74,10 @@ small,
 }
 .content .box {
   margin-top: 28px;
-  border-color: var(--line);
-  border-radius: 8px;
+  border: 0.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: none;
 }
 .box p {
   line-height: 20px;
@@ -141,6 +163,8 @@ textarea:hover {
   gap: 10px;
   padding: 0 10px;
   max-width: 100%;
+  font-weight: 530;
+  line-height: 20px;
 }
 .picker > svg:last-child {
   color: var(--soft);
@@ -951,6 +975,26 @@ main:has(.drawer-shade) {
   .tools > .searchbox {
     width: 100%;
   }
+  .log-page .tools:has(> .searchbox) {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .log-page .tools:has(> .searchbox) > .searchbox {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .log-page .tools:has(> .searchbox) > .searchbox > input {
+    padding-left: 26px;
+    padding-right: 6px;
+    font-size: 12px;
+  }
+  .log-page .tools:has(> .searchbox) > .searchbox > svg {
+    left: 7px;
+    width: 14px;
+    height: 14px;
+  }
   .tools > button,
   .tools > .picker,
   .view-anchor > button {
@@ -1040,11 +1084,11 @@ main:has(.drawer-shade) {
 }
 @media (min-width: 841px) and (max-width: 1160px) {
   .shell {
-    padding: 7px 8px 10px 0;
+    padding: 8px 8px 8px 0;
   }
   .surface {
-    border: 1px solid var(--line);
-    border-radius: 13px;
+    border: 0;
+    border-radius: 12px;
   }
   .wide {
     display: inline-flex;
@@ -1055,9 +1099,6 @@ main:has(.drawer-shade) {
   aside {
     display: flex;
     width: 223px;
-  }
-  .collapsed aside {
-    display: none;
   }
   .content,
   .dashboard,
@@ -1076,13 +1117,16 @@ main:has(.drawer-shade) {
   .audit-table {
     min-width: 0;
   }
-  .request-table col:nth-child(1),
-  .audit-table col:nth-child(1) {
+  .request-table col:nth-child(1) {
     width: 84px !important;
   }
-  .request-table col:nth-child(2),
-  .audit-table col:nth-child(2) {
+  .request-table col:nth-child(2) {
     width: 61px !important;
+  }
+  .audit-table col:nth-child(1),
+  .audit-table col:nth-child(2),
+  .audit-table col:nth-child(3) {
+    width: 33.3333% !important;
   }
   .request-table col:nth-child(n + 4),
   .request-table :is(th, td):nth-child(n + 4),

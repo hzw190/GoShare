@@ -9,6 +9,22 @@ export type ModelInfo = {
   type?: string;
   canonical_id?: string;
   provider?: string;
+  created?: number;
+  release_date?: string;
+  go?: {
+    monthly_usage?: Record<string, number | null> | null;
+    limited_regions?: boolean;
+    featured?: boolean;
+    training?: boolean;
+    zdr?: boolean;
+    requests?: number;
+  };
+  cost?: {
+    text?: {
+      input?: { price?: number; cache?: { read?: number } };
+      output?: { price?: number };
+    };
+  };
 };
 
 export const catalog = ref<ModelInfo[]>([]);
