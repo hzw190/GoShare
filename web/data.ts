@@ -125,6 +125,7 @@ export type Dashboard = {
     prefix: string;
     at: number;
     copyable?: number;
+    disabled: number;
   }[];
   applications?: (Person & { at: number })[];
   expires?: number;

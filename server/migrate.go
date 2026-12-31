@@ -26,6 +26,7 @@ func migrate(db *sql.DB, box cipher.AEAD) {
 	}
 	ensureColumn("invites", "token", "BLOB")
 	ensureColumn("keys", "secret", "BLOB")
+	ensureColumn("keys", "disabled", "INTEGER NOT NULL DEFAULT 0")
 	ensureColumn("teams", "plan", "TEXT NOT NULL DEFAULT ''")
 	ensureColumn("request_meta", "session_source", "TEXT")
 	ensureColumn("request_meta", "session_key", "TEXT")

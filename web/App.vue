@@ -556,6 +556,13 @@ async function copyKey(k: { id: number }) {
     notify((e as Error).message);
   }
 }
+function toggleKey(k: { id: number; disabled: number }) {
+  change(
+    k.disabled ? "enableKey" : "disableKey",
+    { id: k.id },
+    k.disabled ? "密钥已恢复" : "密钥已禁用",
+  );
+}
 function close() {
   modal.value = "";
   menu.value = "";
@@ -801,7 +808,7 @@ function confirm(v: string, id = 0) {
 const confirmations: Record<string, string> = {
   leave: "退出车队将撤销你在此车队的所有个人密钥。",
   remove: "该成员将失去车队访问权限，其个人密钥会立即失效。",
-  revoke: "撤销后，使用此密钥的客户端将无法继续请求。",
+  revoke: "删除后，使用此密钥的客户端将无法继续请求，且无法恢复。",
   cancelInvite: "现有邀请链接会立即失效。已提交的申请会保留。",
   unbind: "全队的请求将暂停，官方额度快照将被清除。个人账本和成员密钥保留。",
   reject: "确认拒绝这次入队申请？",
@@ -1629,6 +1636,7 @@ onUnmounted(() => {
                             <th>名称</th>
                             <th>密钥</th>
                             <th>创建时间</th>
+                            <th>状态</th>
                             <th class="number">操作</th>
                           </tr>
                         </thead>
@@ -1654,14 +1662,30 @@ onUnmounted(() => {
                               </div>
                             </td>
                             <td class="key-date">{{ dateTime(k.at) }}</td>
-                            <td class="number">
-                              <button
-                                type="button"
-                                class="row-action red"
-                                @click="confirm('revoke', k.id)"
+                            <td>
+                              <span
+                                class="usage-tag"
+                                :class="k.disabled ? 'warn' : 'good'"
+                                >{{ k.disabled ? "禁用" : "正常" }}</span
                               >
-                                撤销
-                              </button>
+                            </td>
+                            <td class="number">
+                              <div class="key-actions">
+                                <button
+                                  type="button"
+                                  class="row-action"
+                                  @click="toggleKey(k)"
+                                >
+                                  {{ k.disabled ? "恢复" : "禁用" }}
+                                </button>
+                                <button
+                                  type="button"
+                                  class="row-action red"
+                                  @click="confirm('revoke', k.id)"
+                                >
+                                  删除
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         </tbody>
@@ -1737,7 +1761,7 @@ onUnmounted(() => {
                           <div>
                             <b>谨慎保管</b>
                             <small
-                              >密钥加密保存，请勿分享给他人；泄露后请立即撤销。</small
+                              >密钥加密保存，请勿分享给他人；泄露后请立即删除。</small
                             >
                           </div>
                         </li>

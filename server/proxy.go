@@ -530,12 +530,13 @@ func (a *app) proxy(w http.ResponseWriter, r *http.Request) {
 		key = r.Header.Get("x-api-key")
 	}
 	require(strings.HasPrefix(key, "gs_"), 401, "需要个人密钥")
-	var t, u, synced int64
+	var t, u, synced, disabled int64
 	var enc []byte
 	var raw string
 	digest := hash(key)
-	e := a.db.QueryRow("SELECT k.team,k.uid,t.secret,t.meters,t.synced FROM keys k JOIN teams t ON t.id=k.team JOIN members m ON m.team=k.team AND m.uid=k.uid WHERE k.hash=?", digest).Scan(&t, &u, &enc, &raw, &synced)
-	require(e == nil, 401, "密钥无效或已撤销")
+	e := a.db.QueryRow("SELECT k.team,k.uid,t.secret,t.meters,t.synced,k.disabled FROM keys k JOIN teams t ON t.id=k.team JOIN members m ON m.team=k.team AND m.uid=k.uid WHERE k.hash=?", digest).Scan(&t, &u, &enc, &raw, &synced, &disabled)
+	require(e == nil, 401, "密钥无效或已删除")
+	require(disabled == 0, 401, "密钥已禁用")
 	a.allow(fmt.Sprintf("key%d/%d", t, u), 120)
 	secret := a.decrypt(t, enc)
 	var payload []byte
@@ -725,7 +726,7 @@ func (a *app) reserve(t, u int64, key string, enc []byte, model string) int64 {
 	check(e)
 	defer tx.Rollback()
 	var raw string
-	e = tx.QueryRow("SELECT meters FROM teams JOIN keys ON team=teams.id WHERE teams.id=? AND teams.secret=? AND keys.uid=? AND hash=?", t, enc, u, key).Scan(&raw)
+	e = tx.QueryRow("SELECT meters FROM teams JOIN keys ON team=teams.id WHERE teams.id=? AND teams.secret=? AND keys.uid=? AND hash=? AND keys.disabled=0", t, enc, u, key).Scan(&raw)
 	require(e == nil, 403, "订阅或密钥已变动")
 	var m meters
 	check(json.Unmarshal([]byte(raw), &m))

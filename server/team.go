@@ -40,9 +40,10 @@ func (a *app) mutate(u int64, in input, op string) obj {
 			run(tx, "INSERT INTO applications VALUES(?,?,?)", t, u, now())
 			audit(tx, t, u, "申请加入车队")
 		}
-	case "key", "revoke":
+	case "key", "revoke", "disableKey", "enableKey":
 		require(member(tx, t, u), 403, "没有车队访问权限")
-		if op == "key" {
+		switch op {
+		case "key":
 			require(valid(in.Name, 32), 400, "请输入密钥名称")
 			require(count(tx, "SELECT count(*) FROM keys WHERE team=? AND uid=?", t, u) < 10, 409, "每人最多 10 个密钥")
 			k := "gs_" + token()
@@ -50,11 +51,23 @@ func (a *app) mutate(u int64, in input, op string) obj {
 			run(tx, "INSERT INTO keys(id,team,uid,label,prefix,hash,at,secret) VALUES(?,?,?,?,?,?,?,?)", newID(), t, u, in.Name, k[:16], hash(k), now(), enc)
 			audit(tx, t, u, "创建了个人密钥")
 			out["secret"] = k
-		} else {
+		case "revoke":
 			r := run(tx, "DELETE FROM keys WHERE team=? AND uid=? AND id=?", t, u, in.ID)
 			n, _ := r.RowsAffected()
 			require(n == 1, 404, "密钥不存在")
-			audit(tx, t, u, "撤销了个人密钥")
+			audit(tx, t, u, "删除了个人密钥")
+		case "disableKey", "enableKey":
+			disabled := int64(0)
+			msg := "恢复了个人密钥"
+			if op == "disableKey" {
+				disabled = 1
+				msg = "禁用了个人密钥"
+			}
+			r := run(tx, "UPDATE keys SET disabled=? WHERE team=? AND uid=? AND id=?", disabled, t, u, in.ID)
+			n, _ := r.RowsAffected()
+			require(n == 1, 404, "密钥不存在")
+			audit(tx, t, u, msg)
+			out["disabled"] = disabled
 		}
 	case "leave", "remove":
 		target := in.ID
@@ -226,7 +239,7 @@ func (a *app) localState(u, t, offset int64) obj {
 	out["memberDaily"] = query(tx, `SELECT r.uid, ((r.at+?)/86400)*86400-? at, coalesce(sum(r.allowance),0) allowance
 	 FROM requests r JOIN members m ON m.team=r.team AND m.uid=r.uid
 	 WHERE r.team=? AND r.at>=? GROUP BY r.uid, at ORDER BY at, r.uid`, offset, offset, t, month)
-	out["keys"] = query(tx, "SELECT id,label,prefix,at,secret IS NOT NULL AS copyable FROM keys WHERE team=? AND uid=? ORDER BY at DESC, id DESC", t, u)
+	out["keys"] = query(tx, "SELECT id,label,prefix,at,secret IS NOT NULL AS copyable,disabled FROM keys WHERE team=? AND uid=? ORDER BY at DESC, id DESC", t, u)
 	out["audit"] = query(tx, auditColumns+" WHERE a.team=? ORDER BY a.at DESC, a.id DESC LIMIT 80", t)
 	out["auditDays"] = query(tx, "SELECT min(at) at,count(*) calls FROM audit WHERE team=? AND at>=? GROUP BY (at+?)/86400", t, now()-8*86400, offset)
 	out["rules"] = ruleList(tx, t)

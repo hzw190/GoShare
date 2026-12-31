@@ -4,6 +4,7 @@ import { expect, test, vi, afterEach } from "vitest";
 import App from "../App.vue";
 import ModelIcon from "../ModelIcon.vue";
 import { catalog, loadCatalog, providerIcon, setCatalog } from "../models";
+import { sample } from "../data";
 import { readdirSync } from "node:fs";
 import { join, parse } from "node:path";
 
@@ -381,5 +382,63 @@ test("规则列表删除只弹确认框，不打开规则详情", async () => {
     expect(document.querySelector(".rule-modal")).toBeNull();
   } finally {
     app.unmount();
+  }
+});
+
+test("API 密钥页展示状态并支持禁用、恢复和删除", async () => {
+  const data = sample();
+  const key = {
+    id: 901234567890,
+    label: "laptop",
+    prefix: "gs_testprefix01",
+    at: data.team!.start,
+    copyable: 1,
+    disabled: 0,
+  };
+  data.keys = [key];
+  const calls: { op: string; body: Record<string, unknown> }[] = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const op = String(url).split("/api/")[1];
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    if (op === "models") return { ok: true, json: async () => ({ models: [] }) };
+    if (op === "disableKey" || op === "enableKey") {
+      calls.push({ op, body });
+      const disabled = op === "disableKey" ? 1 : 0;
+      data.keys[0].disabled = disabled;
+      return { ok: true, json: async () => ({ ok: true, disabled }) };
+    }
+    if (op === "state") return { ok: true, json: async () => data };
+    return { ok: true, json: async () => ({ ok: true }) };
+  });
+  const app = mount(App, { attachTo: document.body });
+  try {
+    await flushPromises();
+    const nav = app.findAll("nav button").find((b) => b.text().trim() === "API 密钥");
+    expect(nav).toBeDefined();
+    await nav!.trigger("click");
+    await flushPromises();
+    const table = app.get(".keys-table");
+    expect(table.text()).toContain("状态");
+    expect(table.text()).toContain("正常");
+    expect(app.findAll(".keys-table tbody tr")).toHaveLength(1);
+    const buttons = () => app.findAll(".key-actions button");
+    expect(buttons().map((b) => b.text())).toEqual(["禁用", "删除"]);
+    await buttons()[0].trigger("click");
+    await flushPromises();
+    expect(calls).toEqual([{ op: "disableKey", body: { team: data.team!.id, id: key.id } }]);
+    expect(app.get(".keys-table .usage-tag").text()).toBe("禁用");
+    expect(buttons().map((b) => b.text())).toEqual(["恢复", "删除"]);
+    await buttons()[0].trigger("click");
+    await flushPromises();
+    expect(calls[1]).toEqual({ op: "enableKey", body: { team: data.team!.id, id: key.id } });
+    expect(app.get(".keys-table .usage-tag").text()).toBe("正常");
+    expect(buttons().map((b) => b.text())).toEqual(["禁用", "删除"]);
+    await buttons()[1].trigger("click");
+    await flushPromises();
+    expect(app.get(".modal").text()).toContain("删除后，使用此密钥的客户端将无法继续请求，且无法恢复。");
+  } finally {
+    app.unmount();
+    localStorage.removeItem("team");
+    vi.unstubAllGlobals();
   }
 });

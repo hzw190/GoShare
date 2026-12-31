@@ -31,6 +31,12 @@ func logChange(q store, t, u int64, msg, op, res, kind, changes string) {
 			op, res, kind, changes = "create", userName(q, u), "API 密钥", "创建了个人密钥"
 		case "撤销了个人密钥":
 			op, res, kind, changes = "remove", userName(q, u), "API 密钥", "个人密钥已失效"
+		case "删除了个人密钥":
+			op, res, kind, changes = "remove", userName(q, u), "API 密钥", "已删除"
+		case "禁用了个人密钥":
+			op, res, kind, changes = "update", userName(q, u), "API 密钥", "已禁用"
+		case "恢复了个人密钥":
+			op, res, kind, changes = "update", userName(q, u), "API 密钥", "已恢复"
 		case "申请加入车队":
 			op, res, kind, changes = "create", userName(q, u), "加入申请", "等待审核"
 		case "绑定了 Go 订阅":

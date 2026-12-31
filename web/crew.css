@@ -1301,6 +1301,12 @@
   min-height: 26px;
   padding: 0 9px;
 }
+.key-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
 .key-name {
   display: flex;
   align-items: center;

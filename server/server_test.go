@@ -199,10 +199,23 @@ func TestWorkflow(t *testing.T) {
 	if len(buckets) == 0 {
 		t.Fatal("missing daily totals")
 	}
+	bob.call("disableKey", obj{"team": tid, "id": keyID}, 200)
+	if bob.call("state", team, 200)["keys"].([]any)[0].(obj)["disabled"] != 1.0 {
+		t.Fatal("key was not disabled")
+	}
+	bob.send(k, "responses", body, 401)
+	bob.call("enableKey", obj{"team": tid, "id": keyID}, 200)
+	if bob.call("state", team, 200)["keys"].([]any)[0].(obj)["disabled"] != 0.0 {
+		t.Fatal("key was not restored")
+	}
+	bob.send(k, "responses", body, 200)
 	bob.call("revoke", obj{"team": tid, "id": keyID}, 200)
 	bob.send(k, "responses", body, 401)
 	k = bob.call("key", obj{"team": tid, "name": "dev2"}, 200)["secret"].(string)
 	alice.call("remove", obj{"team": tid, "id": bobID}, 200)
+	if count(a.db, "SELECT count(*) FROM keys WHERE team=? AND uid=?", int64(tid.(float64)), bobID) != 0 {
+		t.Fatal("removed member keys were not deleted")
+	}
 	bob.send(k, "responses", body, 401)
 	bob.call("logout", nil, 200)
 	bob.call("key", team, 401)
@@ -219,7 +232,7 @@ func TestWorkflow(t *testing.T) {
 	}
 	b := newApp(dir)
 	defer b.db.Close()
-	if count(b.db, "SELECT count(*) FROM requests") != 3 {
+	if count(b.db, "SELECT count(*) FROM requests") != 4 {
 		t.Fatal("persistence")
 	}
 	var cipher []byte

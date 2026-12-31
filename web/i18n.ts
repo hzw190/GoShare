@@ -254,6 +254,11 @@ const en: Record<string, string> = {
   "有效期 7 天": "Valid for 7 days",
   撤销: "Revoke",
   撤销链接: "Revoke link",
+  正常: "Active",
+  禁用: "Disabled",
+  恢复: "Restore",
+  密钥已禁用: "Key disabled",
+  密钥已恢复: "Key restored",
   撤销了邀请链接: "Invite link revoked",
   已生成邀请链接: "Invite link generated",
   生成了邀请链接: "Invite link generated",
@@ -492,11 +497,15 @@ const en: Record<string, string> = {
     "Keys are stored encrypted. Do not share them; revoke immediately if leaked.",
   "密钥加密保存，请勿分享给他人；泄露后请立即撤销。":
     "Keys are stored encrypted. Do not share them; revoke immediately if leaked.",
+  "密钥加密保存，请勿分享给他人；泄露后请立即删除。":
+    "Keys are stored encrypted. Do not share them; delete immediately if leaked.",
   "请立即复制并妥善保管。关闭后无法再次查看。":
     "Copy and store it now. It cannot be viewed again after closing.",
   "旧密钥已重新生成，已复制新密钥": "Old key regenerated and new key copied",
   "撤销后，使用此密钥的客户端将无法继续请求。":
     "Clients using this key will no longer be able to send requests.",
+  "删除后，使用此密钥的客户端将无法继续请求，且无法恢复。":
+    "Clients using this key will no longer be able to send requests. This cannot be undone.",
   "查看接入配置、支持的接口与调用方式。":
     "View setup, supported endpoints, and how to call them.",
   "连接 OpenCode": "Connect OpenCode",
@@ -742,6 +751,9 @@ const en: Record<string, string> = {
   个人密钥已失效: "Personal key invalidated",
   重新生成了旧版个人密钥: "Regenerated legacy personal key",
   撤销了个人密钥: "Revoked personal key",
+  删除了个人密钥: "Deleted personal key",
+  禁用了个人密钥: "Disabled personal key",
+  恢复了个人密钥: "Restored personal key",
   "生成了 7 天有效的邀请链接": "Generated a 7-day invite link",
   "断开了 Go 订阅": "Disconnected Go subscription",
   已解除绑定: "Unbound",

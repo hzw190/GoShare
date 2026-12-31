@@ -1131,10 +1131,38 @@ article {
   overflow: visible;
   cursor: crosshair;
 }
+.chart .activity-chart > svg:focus,
 .chart .activity-chart > svg:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline: none;
+}
+.chart .activity-chart > svg,
+.chart .activity-chart svg text,
+.member-chart .plot,
+.member-chart svg text,
+.outcomes,
+.outcomes *,
+.usage-chart-card,
+.usage-chart-card * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chart .activity-chart svg text,
+.member-chart svg text {
+  pointer-events: none;
+}
+.chart,
+.member-chart,
+.outcomes,
+.usage-chart-card {
+  -webkit-tap-highlight-color: transparent;
+}
+.member-chart .plot:focus,
+.member-chart .plot:focus-visible,
+.outcomes .column:focus,
+.outcomes .column:focus-visible,
+.usage-slot:focus,
+.usage-slot:focus-visible {
+  outline: none;
 }
 .chart .activity-chart text {
   fill: var(--chart-text-muted);
