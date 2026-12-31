@@ -208,6 +208,66 @@ export function countdown(sec: number) {
   if (isEnglish()) return d ? d + " left" : "Pending sync";
   return d ? d + "后重置" : "待同步";
 }
+export const longDate = (n: number) => {
+  const d = new Date(n * 1000);
+  if (isEnglish())
+    return d.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+};
+export type MonthlyOutlook = {
+  start: number;
+  end: number;
+  asOf: number;
+  total: number;
+  forecast?: number;
+  runsOut?: number;
+  perDay?: number;
+  reached: boolean;
+};
+export function monthlyOutlook(
+  start: number,
+  end: number,
+  history: { at: number; monthly: number }[],
+  now = clock(),
+): MonthlyOutlook {
+  const startMs = start * 1000,
+    endMs = end * 1000,
+    asOfMs = Math.min(Math.max(now * 1000, startMs), endMs),
+    elapsedMs = Math.max(0, asOfMs - startMs),
+    spanMs = Math.max(0, endMs - startMs),
+    total = history.length ? history[history.length - 1].monthly : 0,
+    reached = total >= 100,
+    canForecast = history.length > 0 && elapsedMs >= 2 * 86400000,
+    forecast = canForecast
+      ? reached
+        ? total
+        : elapsedMs > 0
+          ? (total * spanMs) / elapsedMs
+          : undefined
+      : undefined,
+    runsOut =
+      forecast !== undefined && forecast > 100 && !reached && total > 0
+        ? Math.floor((startMs + (elapsedMs * 100) / total) / 1000)
+        : undefined,
+    perDay =
+      canForecast && !reached && elapsedMs > 0
+        ? (total * 86400000) / elapsedMs
+        : undefined;
+  return {
+    start,
+    end,
+    asOf: Math.floor(asOfMs / 1000),
+    total,
+    forecast,
+    runsOut,
+    perDay,
+    reached,
+  };
+}
 export const windows = [
   ["rolling", "5 小时窗口"],
   ["weekly", "每周"],

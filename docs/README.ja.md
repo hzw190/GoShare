@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src=".github/banner.png" alt="GoShare" width="100%">
+  <img src="screenshots/banner.png" alt="GoShare" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<a href="README.en.md">English</a>　·　<strong>日本語</strong>
+  <a href="../README.md">简体中文</a>　·　<a href="README.en.md">English</a>　·　<strong>日本語</strong>
 </p>
 
 <p align="center">
@@ -38,31 +38,31 @@ GoShare は上流サービスの API キーをサーバーで管理します。�
 
 今月の利用率と、請求期間の終了時点での予測値を比較できます。右側には直近のリクエストと設定の変更履歴が並びます。
 
-[![チームの月間利用率は現在 68% で、今期末の予測は 85%](.github/overview.png)](.github/overview.png)
+[![チームの月間利用率は現在 68% で、今期末の予測は 85%](screenshots/overview.png)](screenshots/overview.png)
 
 ### メンバー別の予算配分
 
 月額 **50 ドル** の予算を **5 対 3 対 2** で配分すると、3 人の予算はそれぞれ **25 ドル、15 ドル、10 ドル** になります。グラフで各メンバーの累計利用額を比較できます。
 
-[![3 人の累計利用額の推移と、重みに応じた月間予算の内訳](.github/members.png)](.github/members.png)
+[![3 人の累計利用額の推移と、重みに応じた月間予算の内訳](screenshots/members.png)](screenshots/members.png)
 
 ### 個人の利用枠
 
 最初のメンバーは今月すでに 16.12 ドルを使い、残りは **8.88 ドル** です。左側で個人の予算を、右側でチーム共通の利用枠を確認できます。
 
-[![個人の 5 時間ごと、週ごと、月ごとの利用状況とチーム全体の利用枠](.github/share.png)](.github/share.png)
+[![個人の 5 時間ごと、週ごと、月ごとの利用状況とチーム全体の利用枠](screenshots/share.png)](screenshots/share.png)
 
 ### 招待と参加申請
 
 オーナーは招待リンクをコピーしたり無効にしたりできます。参加申請は 1 件ずつ確認して承認します。
 
-[![有効期間が 7 日間の招待リンクと承認待ちの参加申請 1 件](.github/invite.png)](.github/invite.png)
+[![有効期間が 7 日間の招待リンクと承認待ちの参加申請 1 件](screenshots/invite.png)](screenshots/invite.png)
 
 ### モデルの利用権限
 
 初期設定では全員がすべてのモデルを使えます。個別のルールを設定すると、特定のメンバーが使えるモデルを限定できます。
 
-[![Mika は 2 つのモデルを利用でき、ほかのメンバーには制限がない設定](.github/rules.png)](.github/rules.png)
+[![Mika は 2 つのモデルを利用でき、ほかのメンバーには制限がない設定](screenshots/rules.png)](screenshots/rules.png)
 
 <a name="start"></a>
 
@@ -70,16 +70,16 @@ GoShare は上流サービスの API キーをサーバーで管理します。�
 
 ### Docker Compose
 
-リポジトリをクローンして GoShare を起動します。すでにソースを入手している場合は、`compose.yaml` があるディレクトリで最後の 2 行を実行してください。
+リポジトリをクローンし、リポジトリのルートで次のコマンドを実行します。すでにソースを入手している場合は 3 行目から実行してください。
 
 ```sh
 git clone https://github.com/hzw190/GoShare.git
 cd GoShare
-docker compose up -d --build
+docker compose -f deploy/compose.yaml up -d --build
 curl -fsS http://127.0.0.1:8787/healthz
 ```
 
-[ローカルの管理画面](http://127.0.0.1:8787)を開くと、キーを登録する前にサンプルデータを確認できます。データを名前付きボリュームに残したまま停止するには、`-v` を付けずに `docker compose down` を実行してください。
+[ローカルの管理画面](http://127.0.0.1:8787)を開くと、キーを登録する前にサンプルデータを確認できます。データを名前付きボリュームに残したまま停止するには、`-v` を付けずに `docker compose -f deploy/compose.yaml down` を実行してください。
 
 ### Windows と Linux
 
@@ -197,21 +197,21 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/models" -Headers $headers
 
 ## 開発手順
 
-Go 1.27、Node.js 24、pnpm 10.20.0 を用意します。フロントエンドのロックファイルは `pnpm-lock.yaml` のみです。次のコマンドをプロジェクトのルートで実行します。
+Go 1.27、Node.js 24、pnpm 10.20.0 を用意します。フロントエンドのソースと唯一のロックファイル `pnpm-lock.yaml` は `web/` にあります。次のコマンドをプロジェクトのルートで実行します。
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm test
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web test
 go vet ./...
 ```
 
-`pnpm test` は型チェック、フロントエンドのビルド、Go テスト、Vue テストの順に実行します。`main.go` がコンパイル時に `dist/` を埋め込むため、初めて `go build` を単独で実行する前に `pnpm run build` を実行してください。
+`pnpm --dir web test` は型チェック、フロントエンドのビルド、Go テスト、Vue テストの順に実行します。`main.go` がコンパイル時に `dist/` を埋め込むため、初めて `go build` を単独で実行する前に `pnpm --dir web run build` を実行してください。
 
 | 作業 | コマンド |
 | --- | --- |
 | バックエンドのみテスト | `go test ./server` |
-| Windows 向けビルド | `pnpm run release` |
-| フロントエンドのホットリロード | バックエンドの起動後、別のターミナルで `pnpm dev` を実行 |
+| Windows 向けビルド | `pnpm --dir web run release` |
+| フロントエンドのホットリロード | バックエンドの起動後、別のターミナルで `pnpm --dir web dev` を実行 |
 | 利用量集計のベンチマーク | `go test -bench=Console -benchmem ./server` |
 
 Linux x64 向けにビルドする場合は Bash で次のコマンドを実行します。
@@ -221,11 +221,11 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w" -o bin/goshare-linux-amd64 .
 ```
 
-`server/` にはゲートウェイ、SQLite のスキーマ、マイグレーション、Go テストが入っています。`web/` には Vue の管理画面とコンポーネントテスト、`public/` には静的ファイルがあります。`.github/` のドキュメント用画像は実行ファイルに含まれません。
+`server/` にはゲートウェイ、SQLite のスキーマ、マイグレーション、Go テストが入っています。`web/` には Vue の管理画面、コンポーネントテスト、`package.json`、`pnpm-lock.yaml`、静的ファイル `public/` があります。`docs/` には多言語ドキュメント、サードパーティに関する表記、ドキュメント用スクリーンショットが入り、`deploy/` には Docker 設定があります。
 
 ## ライセンスと謝辞
 
-GoShare は OpenCode から独立したプロジェクトです。独自のコードには [MIT ライセンス](LICENSE) が適用されます。フォント、外部ライブラリ、商標の権利と利用条件については、[サードパーティに関する表記](THIRD_PARTY_NOTICES.txt)をご覧ください。
+GoShare は OpenCode から独立したプロジェクトです。独自のコードには [MIT ライセンス](../LICENSE) が適用されます。フォント、外部ライブラリ、商標の権利と利用条件については、[サードパーティに関する表記](THIRD_PARTY_NOTICES.txt)をご覧ください。
 
 **参考資料と謝辞**　[OpenCode Go](https://opencode.ai/docs/console/go/) · [推論 API](https://opencode.ai/docs/console/api/inference/) · [ゲートウェイ](https://opencode.ai/docs/console/gateways/) · [ikik-api](https://github.com/wenyi401/ikik-api) · [OpenCodeGO-Router](https://github.com/JohnGrubba/OpenCodeGO-Router)
 

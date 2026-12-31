@@ -279,6 +279,9 @@ const en: Record<string, string> = {
   "0%": "0%",
   预测: "Forecast",
   月度上限: "Monthly limit",
+  "本月累计用量与预测": "Cumulative usage and forecast this month",
+  "截至目前的日均用量，按额度重置时间推算":
+    "Average daily use so far, extrapolated to when the allowance resets",
   日均: "Daily avg",
   限额: "Limits",
   "该车队的 Go 用量何时重置": "When this crew's Go usage resets",

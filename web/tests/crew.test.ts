@@ -235,7 +235,7 @@ test("规则页可编辑和确认删除已有规则", async () => {
 });
 
 test("厂商图标路径与静态资源一致", () => {
-  const files = readdirSync(join(import.meta.dirname, "../../public/provider-icons"));
+  const files = readdirSync(join(import.meta.dirname, "../public/provider-icons"));
   for (const file of files) {
     expect(providerIcon(parse(file).name)).toBe("/provider-icons/" + file);
   }

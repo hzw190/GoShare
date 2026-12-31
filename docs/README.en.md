@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src=".github/banner.png" alt="GoShare" width="100%">
+  <img src="screenshots/banner.png" alt="GoShare" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="README.ja.md">日本語</a>
+  <a href="../README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="README.ja.md">日本語</a>
 </p>
 
 <p align="center">
@@ -38,31 +38,31 @@ The console is in Simplified Chinese. All data and the invitation link are examp
 
 Compare current usage with the forecast for the end of the billing cycle. Recent requests and changes to team settings appear on the right.
 
-[![The team has used 68% of its monthly allowance, with 85% projected by the end of the cycle](.github/overview.png)](.github/overview.png)
+[![The team has used 68% of its monthly allowance, with 85% projected by the end of the cycle](screenshots/overview.en.png)](screenshots/overview.en.png)
 
 ### Member budgets
 
 Split a **50 USD** monthly budget three ways. With weights of **5, 3 and 2**, the members receive **25, 15 and 10 USD** respectively. The chart compares their cumulative usage.
 
-[![Usage curves and monthly allocations for three team members](.github/members.png)](.github/members.png)
+[![Usage curves and monthly allocations for three team members](screenshots/members.en.png)](screenshots/members.en.png)
 
 ### Personal allowance
 
 The first member has spent 16.12 USD and has **8.88 USD** left this month. The left panel tracks personal budgets. The right panel shows the shared plan limits.
 
-[![Personal five-hour, weekly and monthly usage alongside team usage](.github/share.png)](.github/share.png)
+[![Personal five-hour, weekly and monthly usage alongside team usage](screenshots/share.en.png)](screenshots/share.en.png)
 
 ### Invitations and approvals
 
 The owner can copy or revoke the invitation link and review each request to join.
 
-[![A seven-day invitation link and one pending membership request](.github/invite.png)](.github/invite.png)
+[![A seven-day invitation link and one pending membership request](screenshots/invite.en.png)](screenshots/invite.en.png)
 
 ### Model access
 
 The team can use all models by default. An individual rule can restrict a member to a specific set of models.
 
-[![Mika can use two models while the rest of the team can use all models](.github/rules.png)](.github/rules.png)
+[![Mika can use two models while the rest of the team can use all models](screenshots/rules.en.png)](screenshots/rules.en.png)
 
 <a name="start"></a>
 
@@ -70,16 +70,16 @@ The team can use all models by default. An individual rule can restrict a member
 
 ### Docker Compose
 
-Clone the repository and start GoShare. If you already have the source, run the last two commands from the directory containing `compose.yaml`.
+Clone the repository and run these commands from the repository root. If you already have the source, start from the third command.
 
 ```sh
 git clone https://github.com/hzw190/GoShare.git
 cd GoShare
-docker compose up -d --build
+docker compose -f deploy/compose.yaml up -d --build
 curl -fsS http://127.0.0.1:8787/healthz
 ```
 
-Open the [local console](http://127.0.0.1:8787) to explore the sample data without a key. To stop the service and keep the named data volume, run `docker compose down` without `-v`.
+Open the [local console](http://127.0.0.1:8787) to explore the sample data without a key. To stop the service and keep the named data volume, run `docker compose -f deploy/compose.yaml down` without `-v`.
 
 ### Windows and Linux
 
@@ -197,21 +197,21 @@ GoShare still records usage when the monthly budget is zero or personal limits a
 
 ## Development
 
-Install Go 1.27, Node.js 24 and pnpm 10.20.0. The frontend uses a single lockfile, `pnpm-lock.yaml`. Run these commands from the project root.
+Install Go 1.27, Node.js 24 and pnpm 10.20.0. Frontend source and the single lockfile `pnpm-lock.yaml` live in `web/`. Run these commands from the project root.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm test
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web test
 go vet ./...
 ```
 
-`pnpm test` checks types, builds the frontend, then runs the Go and Vue tests. Since `main.go` embeds `dist/` at compile time, run `pnpm run build` before your first standalone `go build`.
+`pnpm --dir web test` checks types, builds the frontend, then runs the Go and Vue tests. Since `main.go` embeds `dist/` at compile time, run `pnpm --dir web run build` before your first standalone `go build`.
 
 | Task | Command |
 | --- | --- |
 | Test the backend only | `go test ./server` |
-| Build for Windows | `pnpm run release` |
-| Start frontend hot reload | Start the backend, then run `pnpm dev` in a second terminal |
+| Build for Windows | `pnpm --dir web run release` |
+| Start frontend hot reload | Start the backend, then run `pnpm --dir web dev` in a second terminal |
 | Benchmark usage aggregation | `go test -bench=Console -benchmem ./server` |
 
 Build for Linux x64 in Bash.
@@ -221,11 +221,11 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w" -o bin/goshare-linux-amd64 .
 ```
 
-`server/` contains the gateway, SQLite schema, migrations and Go tests. `web/` contains the Vue console and component tests. `public/` holds static assets. Images in `.github/` are used only for documentation and stay out of the executable.
+`server/` contains the gateway, SQLite schema, migrations and Go tests. `web/` contains the Vue console, component tests, `package.json`, `pnpm-lock.yaml` and static assets in `public/`. `docs/` holds translated guides, third-party notices and documentation screenshots; `deploy/` holds the Docker configuration.
 
 ## License and credits
 
-GoShare is independent of OpenCode. The code is licensed under [MIT](LICENSE). Fonts, third-party dependencies and trademarks retain their respective rights and licenses. See the [third-party notices](THIRD_PARTY_NOTICES.txt).
+GoShare is independent of OpenCode. The code is licensed under [MIT](../LICENSE). Fonts, third-party dependencies and trademarks retain their respective rights and licenses. See the [third-party notices](THIRD_PARTY_NOTICES.txt).
 
 **References and credits**　[OpenCode Go](https://opencode.ai/docs/console/go/) · [Inference API](https://opencode.ai/docs/console/api/inference/) · [Gateways](https://opencode.ai/docs/console/gateways/) · [ikik-api](https://github.com/wenyi401/ikik-api) · [OpenCodeGO-Router](https://github.com/JohnGrubba/OpenCodeGO-Router)
 

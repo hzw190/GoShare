@@ -3,8 +3,8 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 export default defineConfig({
   base: process.env.GOSHARE_BASE || "/",
-  publicDir: "../public",
-  cacheDir: "../node_modules/.vite",
+  publicDir: "public",
+  cacheDir: "node_modules/.vite",
   build: { outDir: "../dist", emptyOutDir: true },
   plugins: [
     vue(),
@@ -13,11 +13,14 @@ export default defineConfig({
       apply: "build",
       generateBundle() {
         // Go embeds dist/ in every release, including the scratch image.
-        for (const name of ["LICENSE", "THIRD_PARTY_NOTICES.txt"]) {
+        for (const [name, sourcePath] of [
+          ["LICENSE", "../LICENSE"],
+          ["THIRD_PARTY_NOTICES.txt", "../docs/THIRD_PARTY_NOTICES.txt"],
+        ]) {
           this.emitFile({
             type: "asset",
             fileName: name === "LICENSE" ? "LICENSE.txt" : name,
-            source: readFileSync(new URL("../" + name, import.meta.url)),
+            source: readFileSync(new URL(sourcePath, import.meta.url)),
           });
         }
       },

@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src=".github/banner.png" alt="GoShare" width="100%">
+  <img src="docs/screenshots/banner.png" alt="GoShare" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="README.ja.md">日本語</a>
+  <strong>简体中文</strong>　·　<a href="docs/README.en.md">English</a>　·　<a href="docs/README.ja.md">日本語</a>
 </p>
 
 <p align="center">
@@ -38,31 +38,31 @@ GoShare 把上游密钥保存在服务器上。成员用各自的 `gs_…` 密�
 
 首页显示车队已用的官方月度额度，并根据本期用量预测账期结束时的使用比例。右侧列出最近的请求和审计记录。
 
-[![车队已用月度额度的 68%，预计本期结束时将用到 85%](.github/overview.png)](.github/overview.png)
+[![车队已用月度额度的 68%，预计本期结束时将用到 85%](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 
 ### 成员与预算分配
 
 车队每月的本地预算为 **50 美元**。按 **5∶3∶2** 分配后，三位成员分别获得 **25、15、10 美元**。图表可以对比每个人的累计消耗。
 
-[![三位成员的用量曲线、预算权重和各自的月度份额](.github/members.png)](.github/members.png)
+[![三位成员的用量曲线、预算权重和各自的月度份额](docs/screenshots/members.png)](docs/screenshots/members.png)
 
 ### 我的份额
 
 第一位成员已用 16.12 美元，还剩 **8.88 美元**。左侧显示个人预算，右侧显示全队共享的官方额度。
 
-[![个人的 5 小时、每周和每月用量，以及全队的额度使用率](.github/share.png)](.github/share.png)
+[![个人的 5 小时、每周和每月用量，以及全队的额度使用率](docs/screenshots/share.png)](docs/screenshots/share.png)
 
 ### 邀请与审批
 
 车主可以复制或撤销邀请链接，并逐一审批入队申请。
 
-[![有效期为 7 天的邀请链接和一条待审批的入队申请](.github/invite.png)](.github/invite.png)
+[![有效期为 7 天的邀请链接和一条待审批的入队申请](docs/screenshots/invite.png)](docs/screenshots/invite.png)
 
 ### 模型规则
 
 车队默认允许使用全部模型。为某位成员单独设置规则后，该成员只能使用指定的模型。
 
-[![车队允许全部模型，Mika 可以使用其中两款](.github/rules.png)](.github/rules.png)
+[![车队允许全部模型，Mika 可以使用其中两款](docs/screenshots/rules.png)](docs/screenshots/rules.png)
 
 <a name="start"></a>
 
@@ -70,16 +70,16 @@ GoShare 把上游密钥保存在服务器上。成员用各自的 `gs_…` 密�
 
 ### Docker Compose
 
-克隆仓库并启动服务。如果已经下载源码，在 `compose.yaml` 所在目录从第三行开始执行。
+克隆仓库后在仓库根目录启动服务；如果已经下载源码，直接从第三行开始执行。
 
 ```sh
 git clone https://github.com/hzw190/GoShare.git
 cd GoShare
-docker compose up -d --build
+docker compose -f deploy/compose.yaml up -d --build
 curl -fsS http://127.0.0.1:8787/healthz
 ```
 
-打开[本机控制台](http://127.0.0.1:8787)。首页自带示例数据，无需绑定密钥就能浏览。停止服务用 `docker compose down`，数据保存在命名卷中。保留数据时请勿加 `-v`。
+打开[本机控制台](http://127.0.0.1:8787)。首页自带示例数据，无需绑定密钥就能浏览。停止服务用 `docker compose -f deploy/compose.yaml down`，数据保存在命名卷中。保留数据时请勿加 `-v`。
 
 ### Windows 与 Linux
 
@@ -197,21 +197,21 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/models" -Headers $headers
 
 ## 源码开发
 
-需要 Go 1.27、Node.js 24 和 pnpm 10.20.0。前端使用唯一锁文件 `pnpm-lock.yaml`。下面的命令在项目根目录运行。
+需要 Go 1.27、Node.js 24 和 pnpm 10.20.0。前端源码与唯一锁文件 `pnpm-lock.yaml` 都在 `web/`。在项目根目录运行：
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm test
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web test
 go vet ./...
 ```
 
-`pnpm test` 依次完成类型检查、前端打包、Go 测试和 Vue 测试。`main.go` 在编译时嵌入 `dist/`，所以首次执行 `go build` 前要先运行 `pnpm run build`。
+`pnpm --dir web test` 依次完成类型检查、前端打包、Go 测试和 Vue 测试。`main.go` 在编译时嵌入 `dist/`，所以首次执行 `go build` 前要先运行 `pnpm --dir web run build`。
 
 | 任务 | 命令 |
 | --- | --- |
 | 只测后端 | `go test ./server` |
-| Windows 构建 | `pnpm run release` |
-| 前端热更新 | 后端启动后在另一个终端运行 `pnpm dev` |
+| Windows 构建 | `pnpm --dir web run release` |
+| 前端热更新 | 后端启动后在另一个终端运行 `pnpm --dir web dev` |
 | 用量汇总基准测试 | `go test -bench=Console -benchmem ./server` |
 
 Linux x64 构建命令（Bash）
@@ -221,11 +221,11 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w" -o bin/goshare-linux-amd64 .
 ```
 
-`server/` 包含网关、SQLite 表结构、迁移和 Go 测试。`web/` 包含 Vue 控制台和组件测试。`public/` 存放运行时静态资源。`.github/` 中的文档图片不会进入可执行文件。
+`server/` 包含网关、SQLite 表结构、迁移和 Go 测试。`web/` 包含 Vue 控制台、组件测试、`package.json`、`pnpm-lock.yaml` 与静态资源 `public/`。`docs/` 存放多语言说明、第三方声明和文档截图；`deploy/` 存放 Docker 配置。
 
 ## 许可与致谢
 
-GoShare 是独立项目，与 OpenCode 无隶属关系。原创代码采用 [MIT 许可](LICENSE)。字体、第三方依赖和品牌标识保留各自的许可与权利，详见[第三方声明](THIRD_PARTY_NOTICES.txt)。
+GoShare 是独立项目，与 OpenCode 无隶属关系。原创代码采用 [MIT 许可](LICENSE)。字体、第三方依赖和品牌标识保留各自的许可与权利，详见[第三方声明](docs/THIRD_PARTY_NOTICES.txt)。
 
 **参考与致谢**　[OpenCode Go](https://opencode.ai/docs/console/go/) · [推理 API](https://opencode.ai/docs/console/api/inference/) · [网关](https://opencode.ai/docs/console/gateways/) · [ikik-api](https://github.com/wenyi401/ikik-api) · [OpenCodeGO-Router](https://github.com/JohnGrubba/OpenCodeGO-Router)
 

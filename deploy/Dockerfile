@@ -1,11 +1,11 @@
 FROM node:24-bookworm-slim AS ui
-WORKDIR /src
-COPY package.json pnpm-lock.yaml ./
-COPY scripts/ scripts/
+WORKDIR /src/web
+COPY web/package.json web/pnpm-lock.yaml ./
+COPY web/scripts/ scripts/
 RUN corepack pnpm@10.20.0 install --frozen-lockfile
-COPY LICENSE THIRD_PARTY_NOTICES.txt ./
-COPY web/ web/
-COPY public/ public/
+COPY LICENSE /src/
+COPY docs/THIRD_PARTY_NOTICES.txt /src/docs/
+COPY web/ ./
 RUN corepack pnpm@10.20.0 run build
 
 FROM golang:1.27-bookworm AS server

@@ -43,7 +43,13 @@ import RequestFeed from "./RequestFeed.vue";
 import ModelIcon from "./ModelIcon.vue";
 import Chart from "./Chart.vue";
 import { loadCatalog, setCatalog } from "./models";
-import { language, languageChoices, languageLabel, setLanguage } from "./i18n";
+import {
+  isEnglish,
+  language,
+  languageChoices,
+  languageLabel,
+  setLanguage,
+} from "./i18n";
 import {
   appBase,
   type Dashboard,
@@ -58,6 +64,8 @@ import {
   compact,
   epoch,
   planLabel,
+  longDate,
+  monthlyOutlook,
 } from "./data";
 function makeIcon(
   name: string,
@@ -381,6 +389,36 @@ const paused = computed(() =>
       (team.value?.meters[k]?.percent ?? 0) >= 100,
   ),
 );
+const monthlyEnd = computed(() =>
+  monthly.value
+    ? epoch(monthly.value.resetsAt)
+    : team.value
+      ? team.value.start + 2592000
+      : 0,
+);
+const monthlyOutlookValue = computed(() =>
+  monthly.value && team.value
+    ? monthlyOutlook(team.value.start, monthlyEnd.value, data.value.history)
+    : undefined,
+);
+const expiryCaption = computed(() => {
+  if (!monthly.value) return "";
+  const date = longDate(epoch(monthly.value.resetsAt));
+  return isEnglish() ? `Expires ${date}` : `${date}到期`;
+});
+const paceCaption = computed(() => {
+  const o = monthlyOutlookValue.value;
+  if (!o || o.forecast === undefined || (monthly.value?.percent ?? 0) >= 100)
+    return "";
+  if (o.runsOut !== undefined)
+    return isEnglish()
+      ? `Hits the limit ${longDate(o.runsOut)}`
+      : `按当前速度，将于 ${longDate(o.runsOut)}达到上限`;
+  return isEnglish()
+    ? `On pace for ${Math.round(o.forecast)}%`
+    : `按当前速度，将达到 ${Math.round(o.forecast)}%`;
+});
+const paceWarning = computed(() => monthlyOutlookValue.value?.runsOut !== undefined);
 const modal = ref(""),
   menu = ref(""),
   accountSub = ref(""),
@@ -1222,13 +1260,23 @@ onUnmounted(() => {
                 <h1>
                   {{
                     monthly
-                      ? "月度额度已用 " + monthly.percent + "%"
+                      ? "月度额度已用 " + Math.round(monthly.percent) + "%"
                       : "月度额度尚未同步"
                   }}
                 </h1>
-                <p v-if="monthly">
-                  Go 用量 · {{ countdown(epoch(monthly.resetsAt)) }}
-                  <span v-if="paused" class="red">
+                <p v-if="monthly" class="usage-caption">
+                  {{ isEnglish() ? "Go usage" : "Go 用量" }}<span
+                    class="usage-caption-dot"
+                    aria-hidden="true"
+                    >·</span
+                  >{{ expiryCaption
+                  }}<template v-if="paceCaption"
+                    ><span class="usage-caption-dot" aria-hidden="true">·</span
+                    ><strong v-if="paceWarning" class="text-warning">{{
+                      paceCaption
+                    }}</strong
+                    ><span v-else>{{ paceCaption }}</span></template
+                  ><span v-if="paused" class="red">
                     · 已达到{{ paused[1] }}上限</span
                   >
                 </p>
