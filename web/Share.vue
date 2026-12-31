@@ -24,6 +24,7 @@ import {
   type MeterDetail,
   type MeterDetailRow,
   quotaRows as buildQuotaRows,
+  quotaDefaultRows,
   quotaScaleX,
   quotaTiers,
   quotaTicks,
@@ -262,10 +263,9 @@ const quotaRowsSorted = computed(() => {
     });
 });
 const quotaExpanded = ref(false);
-const quotaFeatured = computed(() => {
-  const featured = quotaRowsSorted.value.filter((r) => r.featured);
-  return featured.length ? featured : quotaRowsSorted.value.slice(0, 9);
-});
+const quotaFeatured = computed(() =>
+  quotaDefaultRows(quotaRowsSorted.value, isDeepSeekModel),
+);
 const quotaVisibleRows = computed(() =>
   quotaExpanded.value ? quotaRowsSorted.value : quotaFeatured.value,
 );

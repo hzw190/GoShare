@@ -127,6 +127,19 @@ export function quotaRows(catalog: ModelInfo[]): QuotaRow[] {
 
 export const quotaTiers: QuotaTier[] = ["go", "go-plus"];
 
+// Collapsed quota table: official featured models, plus any pinned model
+// (DeepSeek family) even when the official catalog does not mark it featured.
+export function quotaDefaultRows(
+  rows: QuotaRow[],
+  pinned: (row: QuotaRow) => boolean,
+): QuotaRow[] {
+  const featured = rows.filter((r) => r.featured);
+  if (!featured.length) return rows.slice(0, 9);
+  const keep = new Set(featured.map((r) => r.id));
+  for (const r of rows) if (pinned(r)) keep.add(r.id);
+  return rows.filter((r) => keep.has(r.id));
+}
+
 export function requestsText(v: number | null | undefined) {
   if (v === undefined) return "—";
   if (v === null || !Number.isFinite(v)) return "∞";
