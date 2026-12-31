@@ -56,7 +56,7 @@ The first member has spent 16.12 USD and has **8.88 USD** left this month. The l
 
 The owner can copy or revoke the invitation link and review each request to join.
 
-[![A seven-day invitation link and one pending membership request](screenshots/invite.en.png)](screenshots/invite.en.png)
+[![A seven-day invitation link and one pending membership request](screenshots/invite.en.v2.png)](screenshots/invite.en.v2.png)
 
 ### Model access
 
